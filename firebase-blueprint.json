@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile stored under the user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserBudget": {
+      "title": "UserBudget",
+      "description": "Personal monthly financial budget for Meu Dinheiro 2.1.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "salary": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "savingsGoal": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "selectedYears": {
+          "type": "number"
+        },
+        "expenses": {
+          "type": "array",
+          "description": "Up to 10 editable monthly expense entries."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "salary", "savingsGoal", "selectedYears", "expenses", "updatedAt"]
+    },
+    "AccessPermission": {
+      "title": "AccessPermission",
+      "description": "Role and granular access permission registration for users.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "editor", "viewer"],
+          "maxLength": 20
+        },
+        "canEditBudget": {
+          "type": "boolean"
+        },
+        "canManageGoals": {
+          "type": "boolean"
+        },
+        "canExport": {
+          "type": "boolean"
+        },
+        "canManagePermissions": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "fullName",
+        "role",
+        "canEditBudget",
+        "canManageGoals",
+        "canExport",
+        "canManagePermissions",
+        "active",
+        "notes",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Explicit administrative grant document keyed by target user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "CommercialSettings": {
+      "title": "CommercialSettings",
+      "description": "Publicly readable Kiwify checkout URLs and license enforcement toggle managed by admins.",
+      "type": "object",
+      "properties": {
+        "kiwifyMensalUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "kiwifyVitalicioUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "requireLicensedEmail": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "kiwifyMensalUrl",
+        "kiwifyVitalicioUrl",
+        "requireLicensedEmail",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile isolated to owner and verified admins."
+    },
+    "/budgets/{userId}": {
+      "schema": { "$ref": "#/entities/UserBudget" },
+      "description": "User's monthly financial budget synchronized across devices."
+    },
+    "/access_permissions/{permissionId}": {
+      "schema": { "$ref": "#/entities/AccessPermission" },
+      "description": "Access control registry managing user roles and permissions."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Trusted admin role lookup records."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CommercialSettings" },
+      "description": "Commercial checkout configuration (Kiwify URLs and license enforcement flag)."
+    }
+  }
+}

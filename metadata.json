@@ -1,0 +1,6 @@
+{
+  "name": "Meu Dinheiro 2.1",
+  "description": "Aplicativo interativo de controle financeiro mensal com placar em tempo real, 10 categorias de despesas, calculadora de economia, meta mensal, regra 50/30/20, resumo para WhatsApp e exportação em arquivo HTML único.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

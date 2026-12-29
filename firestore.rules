@@ -1,0 +1,290 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'almeidaandersoninfprof@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Pillar 2: Validation Blueprints (no existing()/diff() inside helpers)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['id', 'name', 'value'])
+        && entry.keys().hasOnly(['id', 'name', 'value'])
+        && entry.id is int
+        && entry.id >= 1
+        && entry.id <= 10
+        && entry.name is string
+        && entry.name.size() <= 80
+        && entry.value is string
+        && entry.value.size() <= 32;
+    }
+
+    function isValidUserBudget(data, userId) {
+      return data.keys().hasAll(['ownerId', 'salary', 'savingsGoal', 'selectedYears', 'expenses', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'salary', 'savingsGoal', 'selectedYears', 'expenses', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.salary is string
+        && data.salary.size() <= 32
+        && data.savingsGoal is string
+        && data.savingsGoal.size() <= 32
+        && data.selectedYears is int
+        && data.selectedYears >= 1
+        && data.selectedYears <= 5
+        && data.expenses is list
+        && data.expenses.size() <= 10
+        && (data.expenses.size() == 0 || isValidExpenseEntry(data.expenses[0]))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccessPermission(data) {
+      return data.keys().hasAll([
+          'email',
+          'fullName',
+          'role',
+          'canEditBudget',
+          'canManageGoals',
+          'canExport',
+          'canManagePermissions',
+          'active',
+          'notes',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'fullName',
+          'role',
+          'canEditBudget',
+          'canManageGoals',
+          'canExport',
+          'canManagePermissions',
+          'active',
+          'notes',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 120
+        && data.role in ['admin', 'editor', 'viewer']
+        && data.canEditBudget is bool
+        && data.canManageGoals is bool
+        && data.canExport is bool
+        && data.canManagePermissions is bool
+        && data.active is bool
+        && data.notes is string
+        && data.notes.size() <= 240
+        && data.createdBy is string
+        && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data, userId) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'grantedBy', 'createdAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() <= 128
+        && data.grantedBy is string
+        && data.grantedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCommercialSettings(data) {
+      return data.keys().hasAll([
+          'kiwifyMensalUrl',
+          'kiwifyVitalicioUrl',
+          'requireLicensedEmail',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'kiwifyMensalUrl',
+          'kiwifyVitalicioUrl',
+          'requireLicensedEmail',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.kiwifyMensalUrl is string
+        && data.kiwifyMensalUrl.size() <= 300
+        && data.kiwifyVitalicioUrl is string
+        && data.kiwifyVitalicioUrl.size() <= 300
+        && data.requireLicensedEmail is bool
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // Users collection (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Budgets collection (Private per user, readable by admin)
+    match /budgets/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserBudget(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserBudget(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['salary', 'savingsGoal', 'selectedYears', 'expenses', 'updatedAt']);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Access Permissions registry (Admin-managed, self-lookup only for non-admins)
+    match /access_permissions/{permissionId} {
+      allow get: if isValidId(permissionId) && isVerified() && (
+        isAdmin() || existing().email == request.auth.token.email
+      );
+      allow list: if isVerified() && (
+        isAdmin() || resource.data.email == request.auth.token.email
+      );
+      allow create: if isValidId(permissionId)
+        && isAdmin()
+        && isValidAccessPermission(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(permissionId)
+        && isValidAccessPermission(incoming())
+        && isAdmin()
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'fullName',
+          'role',
+          'canEditBudget',
+          'canManageGoals',
+          'canExport',
+          'canManagePermissions',
+          'active',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(permissionId) && isAdmin();
+    }
+
+    // Explicit Admin Grants collection
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminGrant(incoming(), userId)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Commercial Kiwify Settings (Public get of checkout links only, admin-only mutation)
+    match /app_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'commercial';
+      allow list: if false;
+      allow create: if isValidId(settingId)
+        && settingId == 'commercial'
+        && isAdmin()
+        && isValidCommercialSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && settingId == 'commercial'
+        && isAdmin()
+        && isValidCommercialSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'kiwifyMensalUrl',
+          'kiwifyVitalicioUrl',
+          'requireLicensedEmail',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}
