@@ -12,11 +12,16 @@ interface BrandLogoProps {
 export default function BrandLogo({ size = 'md' }: BrandLogoProps) {
   const [imgError, setImgError] = useState(false);
 
-  const iconBoxSize = size === 'sm' ? 'h-8 w-8 rounded-lg' : 'h-9 w-9 rounded-xl';
-  const textSize = size === 'sm' ? 'text-base' : 'text-base sm:text-lg';
+  const iconBoxSize =
+    size === 'sm' ? 'h-7 w-7 sm:h-8 sm:w-8 rounded-lg' : 'h-9 w-9 rounded-xl';
+  const textSize = size === 'sm' ? 'text-sm sm:text-base' : 'text-base sm:text-lg';
 
   return (
-    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
+    <span
+      className={`inline-flex items-center ${
+        size === 'sm' ? 'gap-2' : 'gap-2.5'
+      } whitespace-nowrap shrink-0 select-none`}
+    >
       <span
         className={`relative inline-flex ${iconBoxSize} items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-800 to-emerald-950 ring-1 ring-emerald-500/30 shadow-xs shrink-0`}
       >

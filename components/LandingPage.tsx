@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Download,
   ExternalLink,
+  Menu,
   Moon,
   PiggyBank,
   Sun,
@@ -76,7 +77,7 @@ const PLANS: PlanOption[] = [
     ctaLabel: 'Garantir acesso na Kiwify',
     features: [
       'Tudo do Plano Mensal liberado sem cobranças recorrentes',
-      'Download do arquivo único meu_dinheiro_controle_financeiro_2_1.html',
+      'Download do arquivo HTML único para abrir em qualquer dispositivo',
       'Uso ilimitado offline no computador ou celular, mesmo sem internet',
       'Painel de permissões (Administrador, Editor e Visualizador) e atualizações 2.x',
     ],
@@ -197,8 +198,9 @@ export default function LandingPage() {
   ]);
   const [simYears, setSimYears] = useState<number>(3);
 
-  // FAQ accordion
+  // FAQ accordion & mobile nav menu
   const [openFaqId, setOpenFaqId] = useState<string>('faq-install');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Kiwify commercial checkout settings
   const [commercial, setCommercial] = useState<CommercialSettings>(() =>
@@ -242,6 +244,7 @@ export default function LandingPage() {
   const handleScrollTo = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
       e.preventDefault();
+      setMobileMenuOpen(false);
       if (sectionId === 'topo') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -276,16 +279,21 @@ export default function LandingPage() {
       id="topo"
       className="min-h-screen overflow-x-clip flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 transition-colors duration-200"
     >
-      {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-40 h-16 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      {/* Top Bar Contract: exactly 3 zones separated cleanly */}
+      <header className="relative md:sticky md:top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] shadow-xs dark:shadow-slate-950/50">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 sm:gap-8 px-3.5 sm:px-6 lg:px-8">
           {/* Zone 1: Brand wordmark */}
           <a
             href="#topo"
             onClick={(e) => handleScrollTo(e, 'topo')}
             className="inline-flex items-center whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
-            <BrandLogo />
+            <span className="sm:hidden">
+              <BrandLogo size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <BrandLogo />
+            </span>
           </a>
 
           {/* Zone 2: 4 single-line nav links */}
@@ -323,17 +331,101 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Primary action + Mobile Menu toggle */}
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/app"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-emerald-600 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <span>Acessar aplicativo</span>
+              <span className="sm:hidden">Entrar</span>
+              <span className="hidden sm:inline">Acessar aplicativo</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobile-menu"
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu de navegação'}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Dropdown */}
+        {mobileMenuOpen && (
+          <nav
+            id="landing-mobile-menu"
+            aria-label="Menu de navegação móvel"
+            className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] px-4 py-3 space-y-1"
+          >
+            <a
+              href="#simulador"
+              onClick={(e) => handleScrollTo(e, 'simulador')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Simulador
+            </a>
+            <a
+              href="#recursos"
+              onClick={(e) => handleScrollTo(e, 'recursos')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Recursos
+            </a>
+            <a
+              href="#planos"
+              onClick={(e) => handleScrollTo(e, 'planos')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Planos
+            </a>
+            <a
+              href="#duvidas"
+              onClick={(e) => handleScrollTo(e, 'duvidas')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Dúvidas
+            </a>
+            <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  handleToggleTheme();
+                  setMobileMenuOpen(false);
+                }}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+              >
+                {hydrated && isDark ? (
+                  <>
+                    <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                    <span>Modo claro</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                    <span>Modo escuro</span>
+                  </>
+                )}
+              </button>
+              <Link
+                href="/app"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              >
+                <span>Acessar aplicativo</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="flex-1">
@@ -937,13 +1029,13 @@ export default function LandingPage() {
                 return (
                   <div
                     key={plan.id}
-                    className={`flex flex-col justify-between rounded-xl border p-6 sm:p-7 ${
+                    className={`flex min-w-0 flex-col justify-between rounded-xl border p-6 sm:p-7 ${
                       plan.recommended
                         ? 'border-emerald-600 dark:border-emerald-500 bg-slate-50/70 dark:bg-slate-900 ring-1 ring-emerald-600/20'
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80'
                     }`}
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                           {plan.name}
@@ -969,12 +1061,12 @@ export default function LandingPage() {
 
                       <ul className="mt-5 space-y-3 text-sm text-slate-700 dark:text-slate-300">
                         {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5">
+                          <li key={feat} className="flex items-start gap-2.5 min-w-0">
                             <Check
                               className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
                               aria-hidden="true"
                             />
-                            <span className="leading-snug">{feat}</span>
+                            <span className="min-w-0 leading-snug break-words">{feat}</span>
                           </li>
                         ))}
                       </ul>

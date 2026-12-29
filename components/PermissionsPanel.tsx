@@ -400,7 +400,7 @@ export default function PermissionsPanel({
         {/* Left: Registration / Edit Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 space-y-4"
+          className="lg:col-span-5 min-w-0 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 space-y-4"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -572,10 +572,10 @@ export default function PermissionsPanel({
         </form>
 
         {/* Right: Permissions List + Registered Accounts */}
-        <div className="lg:col-span-7 flex flex-col">
+        <div className="lg:col-span-7 min-w-0 flex flex-col">
           {/* Filter bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-6 py-4">
-            <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-4 sm:px-6 py-4">
+            <div className="relative flex-1 min-w-0">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
                 aria-hidden="true"
@@ -593,14 +593,14 @@ export default function PermissionsPanel({
             <div
               role="group"
               aria-label="Filtrar por perfil"
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 shrink-0"
+              className="grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 w-full sm:w-auto shrink-0"
             >
               {(['all', 'admin', 'editor', 'viewer'] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRoleFilter(r)}
-                  className={`min-h-[30px] rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] rounded-md px-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap ${
                     roleFilter === r
                       ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -650,7 +650,7 @@ export default function PermissionsPanel({
                 return (
                   <div
                     key={rec.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/35 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/35 transition-colors"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -750,7 +750,7 @@ export default function PermissionsPanel({
 
           {/* Authenticated Accounts Admin Grant Section */}
           {users.length > 0 && (
-            <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/35 px-6 py-4">
+            <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/35 px-4 sm:px-6 py-4">
               <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Contas que já acessaram o aplicativo ({users.length})
               </h3>
@@ -765,7 +765,7 @@ export default function PermissionsPanel({
                       key={u.uid}
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 text-xs"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 break-all">
                         <span className="font-medium text-slate-900 dark:text-slate-100">
                           {u.displayName}
                         </span>

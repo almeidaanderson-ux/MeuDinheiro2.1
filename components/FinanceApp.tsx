@@ -22,6 +22,7 @@ import {
   RotateCcw,
   LogOut,
   Lock,
+  Menu,
   ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
@@ -195,6 +196,7 @@ export default function FinanceApp() {
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [resumoHighlighted, setResumoHighlighted] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
@@ -313,6 +315,7 @@ export default function FinanceApp() {
   }, [hydrateAuthenticatedUser, showToast]);
 
   const handleLogout = useCallback(async () => {
+    setMobileMenuOpen(false);
     if (syncTimerRef.current) {
       window.clearTimeout(syncTimerRef.current);
     }
@@ -323,6 +326,7 @@ export default function FinanceApp() {
   const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
       e.preventDefault();
+      setMobileMenuOpen(false);
       if (window.location.hash !== `#${sectionId}`) {
         window.history.replaceState(null, '', `#${sectionId}`);
       }
@@ -579,15 +583,20 @@ export default function FinanceApp() {
   return (
     <div className="min-h-screen overflow-x-clip flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 transition-colors duration-200">
       {/* Top Bar Contract: 3 zones on one single row */}
-      <header className="sticky top-0 z-40 h-16 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 lg:gap-6 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] shadow-xs dark:shadow-slate-950/50">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 lg:gap-6 px-3 sm:px-6 lg:px-8">
           {/* Zone 1: Brand mark */}
           <a
             href="#resumo"
             onClick={(e) => handleNavClick(e, 'resumo')}
             className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
           >
-            <BrandLogo />
+            <span className="sm:hidden">
+              <BrandLogo size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <BrandLogo />
+            </span>
           </a>
 
           {/* Zone 2: Clean single-line nav links (shown from lg to prevent tablet clipping) */}
@@ -634,23 +643,23 @@ export default function FinanceApp() {
             )}
           </nav>
 
-          {/* Zone 3: Theme toggle + HTML export + Sign Out */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Theme toggle + HTML export + Sign Out + Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="hidden sm:inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               {isDark ? (
                 <>
                   <Sun className="h-4 w-4 text-amber-400 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">Modo claro</span>
+                  <span>Modo claro</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-4 w-4 text-slate-600 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">Modo escuro</span>
+                  <span>Modo escuro</span>
                 </>
               )}
             </button>
@@ -659,13 +668,15 @@ export default function FinanceApp() {
               <a
                 href="/meu_dinheiro_controle_financeiro_2_1.html"
                 download="meu_dinheiro_controle_financeiro_2_1.html"
+                aria-label="Baixar arquivo HTML único"
                 onClick={() =>
                   showToast('success', 'Baixando meu_dinheiro_controle_financeiro_2_1.html')
                 }
-                className="inline-flex h-10 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-emerald-600 px-3 sm:px-3.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-emerald-600 px-2.5 sm:px-3.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Baixar HTML</span>
+                <span className="sm:hidden">HTML</span>
+                <span className="hidden sm:inline">Baixar HTML</span>
               </a>
             )}
 
@@ -674,19 +685,111 @@ export default function FinanceApp() {
               onClick={handleLogout}
               title={`Sair (${currentUser.email || ''})`}
               aria-label="Sair da conta"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Sair</span>
+              <span>Sair</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="app-mobile-menu"
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu de seções'}
+              className="lg:hidden inline-flex h-9 sm:h-10 w-9 sm:w-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Navigation Dropdown */}
+        {mobileMenuOpen && (
+          <nav
+            id="app-mobile-menu"
+            aria-label="Menu de seções"
+            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] px-4 py-3 space-y-1"
+          >
+            <a
+              href="#resumo"
+              onClick={(e) => handleNavClick(e, 'resumo')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Resumo
+            </a>
+            <a
+              href="#despesas"
+              onClick={(e) => handleNavClick(e, 'despesas')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Despesas
+            </a>
+            <a
+              href="#economia"
+              onClick={(e) => handleNavClick(e, 'economia')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Economia
+            </a>
+            <a
+              href="#regra"
+              onClick={(e) => handleNavClick(e, 'regra')}
+              className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+            >
+              Regra 50/30/20
+            </a>
+            {canManagePermissions && (
+              <a
+                href="#permissoes"
+                onClick={(e) => handleNavClick(e, 'permissoes')}
+                className="flex min-h-[42px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+              >
+                Permissões
+              </a>
+            )}
+            <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  toggleTheme();
+                  setMobileMenuOpen(false);
+                }}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+              >
+                {isDark ? (
+                  <>
+                    <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                    <span>Modo claro</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                    <span>Modo escuro</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sair da conta</span>
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
       <div id="resumo" className="scroll-mt-16" aria-hidden="true" />
 
-      {/* Mobile compact balance bar (keeps total sticky height <= 104px, under 15% of mobile viewport) */}
-      <div className="md:hidden sticky top-16 z-30 border-b border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-[#0B1120]/95 backdrop-blur-md">
+      {/* Mobile compact balance bar */}
+      <div className="md:hidden sticky top-16 z-30 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1120]">
         <div className="mx-auto flex h-10 max-w-6xl items-center justify-between gap-3 px-4 text-xs">
           <div className="flex items-center gap-1.5 min-w-0 truncate">
             <span className="text-slate-500 dark:text-slate-400">Despesas:</span>
@@ -1633,7 +1736,7 @@ export default function FinanceApp() {
           <p>
             Meu Dinheiro 2.1 · Sincronizado na nuvem para {currentUser.email}.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             {hasAnyData && canEditBudget && (
               <button
                 type="button"
@@ -1655,6 +1758,14 @@ export default function FinanceApp() {
                 Baixar arquivo HTML único
               </a>
             )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 font-medium text-rose-600 dark:text-rose-400 hover:underline whitespace-nowrap shrink-0"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Sair da conta
+            </button>
           </div>
         </div>
       </footer>
